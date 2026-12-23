@@ -1,5 +1,7 @@
 import type { Brief, Instrument } from "./types";
 
+const TIMEOUT_MS = 10_000;
+
 /** An error the API explained, for example an unknown symbol. */
 export class ApiError extends Error {}
 
@@ -38,6 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(new URL(path, baseUrl), {
     ...init,
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (response.status >= 400 && response.status < 500) {

@@ -15,13 +15,11 @@ export async function changeWatchlist(
   try {
     await change(symbol);
   } catch (error) {
-    if (!(error instanceof ApiError)) {
-      console.error(error);
-      return "The change was not saved. Try again.";
-    }
     // Refresh too: the list on screen may be older than the saved one.
     revalidatePath("/", "layout");
-    return error.message;
+    if (error instanceof ApiError) return error.message;
+    console.error(error);
+    return "The server did not confirm the change. Check the list and try again.";
   }
   revalidatePath("/", "layout");
   return null;
