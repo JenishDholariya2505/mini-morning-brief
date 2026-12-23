@@ -62,11 +62,13 @@ function FactList({ facts }: { facts: Facts }) {
   ];
 
   return (
-    <dl className="grid grid-cols-3 gap-3 border-t border-line pt-3">
+    <dl className="grid grid-cols-3 gap-2 border-t border-line pt-3">
       {items.map(({ label, value }) => (
         <div key={label}>
-          <dt className="text-sm text-muted">{label}</dt>
-          <dd className="font-semibold tabular-nums">{value}</dd>
+          <dt className="text-xs text-muted sm:text-sm">{label}</dt>
+          <dd className="text-sm font-semibold tabular-nums sm:text-base">
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

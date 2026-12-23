@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { formatChange, formatRatio } from "@/lib/format";
-import type { ReadyCard } from "@/lib/types";
+import type { Facts, ReadyCard } from "@/lib/types";
 
 // The limits of the flag rules in the API, drawn here as guide lines.
 export const NOTABLE_MOVE = 2;
@@ -9,7 +9,8 @@ const LARGE_MOVE = 5;
 
 const MOVE_TICKS = [-LARGE_MOVE, -NOTABLE_MOVE, 0, NOTABLE_MOVE, LARGE_MOVE];
 const VOLUME_TICKS = [1, VOLUME_SPIKE];
-const LABEL_WIDTH = "7.75rem";
+// Phones show the symbol only. The table below the map has the numbers.
+const LABEL_WIDTH = "var(--label-width)";
 
 interface MarketMapProps {
   cards: ReadyCard[];
@@ -31,7 +32,10 @@ export function MarketMap({ cards, selected, onSelect }: MarketMapProps) {
   const start = { x: x(0), y: y(1) };
 
   return (
-    <div className="pb-11 pl-8 text-xs text-muted tabular-nums" aria-hidden>
+    <div
+      className="pb-11 pl-8 text-xs text-muted tabular-nums [--label-width:7rem] sm:[--label-width:7.75rem]"
+      aria-hidden
+    >
       <p className="mb-2 -ml-8 font-medium">Volume ratio</p>
       <div
         className="relative h-72 border-b border-l border-line sm:h-96"
@@ -92,6 +96,7 @@ export function MarketMap({ cards, selected, onSelect }: MarketMapProps) {
             y={y(facts.volumeRatio)}
             start={start}
             index={index}
+            isLabelBelow={hasMoreRoomBelow(facts, cards)}
             isSelected={selected === symbol}
             isDimmed={selected !== null && selected !== symbol}
             onSelect={onSelect}
@@ -102,6 +107,19 @@ export function MarketMap({ cards, selected, onSelect }: MarketMapProps) {
   );
 }
 
+/** Compares the nearby stocks above and below, so a label covers fewer dots. */
+function hasMoreRoomBelow(facts: Facts, cards: ReadyCard[]): boolean {
+  const distances = cards
+    .filter(
+      (card) =>
+        Math.abs(card.facts.dayChangePercent - facts.dayChangePercent) < 2.5,
+    )
+    .map((card) => card.facts.volumeRatio - facts.volumeRatio);
+  const above = distances.filter((d) => d > 0 && d < 0.4).length;
+  const below = distances.filter((d) => d < 0 && d > -0.4).length;
+  return below < above;
+}
+
 interface StockProps {
   symbol: string;
   percent: number;
@@ -110,6 +128,7 @@ interface StockProps {
   y: number;
   start: { x: number; y: number };
   index: number;
+  isLabelBelow: boolean;
   isSelected: boolean;
   isDimmed: boolean;
   onSelect: (symbol: string | null) => void;
@@ -118,17 +137,14 @@ interface StockProps {
 /** A trail from the normal day, a dot, and a label when it left the zone. */
 function Stock(props: StockProps) {
   const { symbol, percent, ratio, x, y, start, index } = props;
-  const { isSelected, isDimmed, onSelect } = props;
+  const { isLabelBelow, isSelected, isDimmed, onSelect } = props;
   const isOutside = Math.abs(percent) >= NOTABLE_MOVE || ratio >= VOLUME_SPIKE;
   const color = percent < 0 ? "text-down" : "text-up";
-  // Above the dot, or below it for low volume. This keeps neighbours apart.
-  const labelOffset = ratio < 1 ? "0.75rem" : "calc(-100% - 0.75rem)";
+  const labelOffset = isLabelBelow ? "0.75rem" : "calc(-100% - 0.75rem)";
 
   return (
     <div
-      className={`transition-opacity ${color} ${isDimmed ? "opacity-20" : ""} ${
-        isSelected ? "relative z-10" : ""
-      }`}
+      className={`transition-opacity ${color} ${isDimmed ? "opacity-20" : ""}`}
       style={{ "--i": index } as CSSProperties}
     >
       <svg
@@ -146,7 +162,9 @@ function Stock(props: StockProps) {
         />
       </svg>
       <div
-        className="map-dot absolute grid size-7 -translate-1/2 place-items-center"
+        className={`map-dot absolute grid size-7 -translate-1/2 place-items-center ${
+          isSelected ? "z-10" : ""
+        }`}
         style={{ left: `${x}%`, top: `${y}%` }}
         onPointerEnter={() => onSelect(symbol)}
         onPointerLeave={() => onSelect(null)}
@@ -162,9 +180,9 @@ function Stock(props: StockProps) {
       </div>
       {(isOutside || isSelected) && (
         <div
-          className={`pointer-events-none absolute z-10 rounded-md bg-card/90 px-1.5 py-0.5 leading-tight whitespace-nowrap ${
-            isOutside ? "map-label" : ""
-          }`}
+          className={`pointer-events-none absolute z-10 flex sm:justify-start ${
+            percent < 0 ? "justify-start" : "justify-end"
+          } ${isOutside ? "map-label" : ""}`}
           style={{
             top: `${y}%`,
             transform: `translateY(${labelOffset})`,
@@ -175,10 +193,12 @@ function Stock(props: StockProps) {
             width: LABEL_WIDTH,
           }}
         >
-          <span className="block font-semibold text-ink">{symbol}</span>
-          <span className="font-medium">
-            {formatChange(percent)}, {formatRatio(ratio)}
-          </span>
+          <div className="rounded-md bg-card/90 px-1 leading-tight whitespace-nowrap sm:px-1.5 sm:py-0.5">
+            <span className="block font-semibold text-ink">{symbol}</span>
+            <span className="font-medium max-sm:hidden">
+              {formatChange(percent)}, {formatRatio(ratio)}
+            </span>
+          </div>
         </div>
       )}
     </div>

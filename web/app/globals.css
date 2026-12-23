@@ -130,6 +130,15 @@ html {
   margin-top: -4.5rem;
 }
 
+/* The header is taller when the first box of the page overlaps it. */
+.page-header {
+  padding-bottom: 2rem;
+}
+
+.page-header:has(+ main .over-header) {
+  padding-bottom: 5rem;
+}
+
 @utility container-page {
   max-width: 80rem;
   margin-inline: auto;

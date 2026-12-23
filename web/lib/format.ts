@@ -35,7 +35,9 @@ export function formatRatio(value: number): string {
 }
 
 export function formatChange(percent: number): string {
-  const size = `${Math.abs(percent).toFixed(2)}%`;
-  if (percent === 0) return size;
+  if (percent === 0) return "0.00%";
+  const rounded = Math.abs(percent).toFixed(2);
+  // A tiny move is not zero, so it must not look like zero.
+  const size = rounded === "0.00" ? "<0.01%" : `${rounded}%`;
   return percent > 0 ? `▲ ${size}` : `▼ ${size}`;
 }
