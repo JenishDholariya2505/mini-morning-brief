@@ -2,7 +2,9 @@
 
 Pick the stocks you follow and see what changed in them on the last trading day. The brief reports facts and rule-based flags only. It never gives advice, targets or predictions.
 
-**Live app:** _add the Vercel link here_
+**Live app:** https://mini-morning-brief-nu.vercel.app
+
+**Live API:** https://mini-morning-brief-api-indol.vercel.app/brief
 
 ## Run it
 
@@ -88,6 +90,12 @@ Optional extras included: the date picker and the GitHub Actions workflow.
 - The controllers and SQL have no automated tests of their own. I would add API tests against a real PostgreSQL database next.
 - The import reads the whole file into memory. That suits this size, but years of data for thousands of stocks should be loaded in batches.
 - There is no trading calendar, so the date picker lets you choose a weekend and then explains that there is no data.
+
+## Deployment
+
+The web app and the API are two Vercel projects, `web/` and `api/`. PostgreSQL runs on Neon. All three are in Singapore, close to users in India. The API project needs `DATABASE_URL`, and the web project needs `API_URL`.
+
+To deploy a change, run `vercel deploy --prod` in `api/` or `web/`. After a schema or data change, run the migrations and the import with `DATABASE_URL` set to the direct (unpooled) Neon address.
 
 ## Time spent
 

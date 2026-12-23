@@ -7,4 +7,6 @@ async function bootstrap(): Promise<void> {
   await app.listen(process.env.PORT ?? 3001);
 }
 
-await bootstrap();
+// Not awaited: Vercel finishes loading this file before the server can listen,
+// so a top-level await here would block every request.
+void bootstrap();
