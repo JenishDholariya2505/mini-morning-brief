@@ -1,0 +1,30 @@
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+});
+
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatPrice(value: number): string {
+  return rupees.format(value);
+}
+
+/** "2026-12-17" becomes "17 Dec 2026". */
+export function formatDate(isoDate: string): string {
+  return longDate.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+export function formatRatio(value: number): string {
+  return `${value.toFixed(2)}×`;
+}
+
+export function formatChange(percent: number): string {
+  const size = `${Math.abs(percent).toFixed(2)}%`;
+  if (percent === 0) return size;
+  return percent > 0 ? `▲ ${size}` : `▼ ${size}`;
+}
