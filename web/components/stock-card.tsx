@@ -1,46 +1,56 @@
-import { formatChange, formatPrice, formatRatio } from "@/lib/format";
+import { formatPrice, formatRatio } from "@/lib/format";
 import type { BriefCard, Facts } from "@/lib/types";
+import { Change } from "./change";
 import { FlagBadge } from "./flag-badge";
+import { PriceChart } from "./price-chart";
+
+const MISSING_FACTS_TITLES = {
+  not_enough_history: "Not enough history",
+  no_trade: "Did not trade on this date",
+};
 
 export function StockCard({ card }: { card: BriefCard }) {
+  const { symbol, name, sector, status, facts, closes, flags, sentence } = card;
+
   return (
-    <li className="flex flex-col gap-4 rounded-lg border border-line bg-card p-4 sm:p-5">
+    <article className="flex h-full flex-col gap-3 panel bg-card p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-semibold break-words">{card.symbol}</h2>
-          <p className="text-sm text-muted">
-            {card.name}, {card.sector}
-          </p>
+          <h2 className="leading-snug font-bold break-words">{symbol}</h2>
+          <p className="text-sm text-muted">{name}</p>
+          <p className="text-sm text-muted">{sector}</p>
         </div>
-        {card.facts && (
+        {facts && (
           <div className="shrink-0 text-right tabular-nums">
-            <p className="text-xl font-semibold">
-              {formatPrice(card.facts.close)}
+            <p className="text-xl leading-snug font-semibold tracking-tight">
+              {formatPrice(facts.close)}
             </p>
-            <p className="text-sm">{formatChange(card.facts.dayChangePercent)}</p>
+            <Change percent={facts.dayChangePercent} />
           </div>
         )}
       </div>
 
-      {card.status === "not_enough_history" && (
-        <p className="font-medium">Not enough history</p>
-      )}
-      {card.status === "no_trade" && (
-        <p className="font-medium">Did not trade on this date</p>
+      {status !== "ready" && (
+        <p className="font-semibold">{MISSING_FACTS_TITLES[status]}</p>
       )}
 
-      {card.flags.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Flags">
-          {card.flags.map((flag) => (
+      {flags.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label="Flags">
+          {flags.map((flag) => (
             <FlagBadge key={flag.label} flag={flag} />
           ))}
         </ul>
       )}
 
-      <p>{card.sentence}</p>
+      <p className="text-[0.9375rem] leading-relaxed text-pretty">{sentence}</p>
 
-      {card.facts && <FactList facts={card.facts} />}
-    </li>
+      {facts && (
+        <div className="mt-auto grid gap-4 pt-2">
+          <PriceChart closes={closes} />
+          <FactList facts={facts} />
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -52,11 +62,11 @@ function FactList({ facts }: { facts: Facts }) {
   ];
 
   return (
-    <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-line pt-3">
+    <dl className="grid grid-cols-3 gap-3 border-t border-line pt-3">
       {items.map(({ label, value }) => (
         <div key={label}>
-          <dt className="text-xs text-muted">{label}</dt>
-          <dd className="text-sm font-medium tabular-nums">{value}</dd>
+          <dt className="text-sm text-muted">{label}</dt>
+          <dd className="font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>

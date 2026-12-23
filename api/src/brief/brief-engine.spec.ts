@@ -58,6 +58,14 @@ describe('facts', () => {
     expect(facts?.volumeRatio).toBe(1);
   });
 
+  it('returns the 21 closes that the facts are based on', () => {
+    const older = { date: '2025-12-31', closePaise: 999_00, volume: 1_000 };
+    const { closes } = cardFor([older, ...flatHistory()], 105_50);
+    expect(closes).toHaveLength(21);
+    expect(closes[0]).toEqual({ date: '2026-01-01', close: 100 });
+    expect(closes[20]).toEqual({ date: DATE, close: 105.5 });
+  });
+
   it('ignores days after the brief date', () => {
     const today = { date: DATE, closePaise: 100_00, volume: 1_000 };
     const later = { date: '2026-01-22', closePaise: 500_00, volume: 9_000 };

@@ -1,14 +1,17 @@
+import Form from "next/form";
+import { SubmitDateButton } from "./submit-date-button";
+
 interface DateFormProps {
   date?: string;
   min?: string;
   max?: string;
 }
 
-/** A plain GET form: the chosen date lives in the URL and can be shared. */
+/** The chosen date lives in the URL, so a brief can be bookmarked or shared. */
 export function DateForm({ date, min, max }: DateFormProps) {
   return (
-    <form className="flex items-end gap-2">
-      <label className="text-sm text-muted">
+    <Form action="/" className="flex items-end gap-2">
+      <label className="text-sm text-header-muted">
         Brief date
         <input
           key={date}
@@ -18,12 +21,10 @@ export function DateForm({ date, min, max }: DateFormProps) {
           min={min}
           max={max}
           required
-          className="mt-1 block h-10 rounded border border-line bg-card px-2 text-base text-ink"
+          className="mt-1 block h-11 rounded-lg border border-line bg-card px-3 text-base text-ink"
         />
       </label>
-      <button className="h-10 rounded bg-ink px-4 font-medium text-page">
-        Show
-      </button>
-    </form>
+      <SubmitDateButton />
+    </Form>
   );
 }

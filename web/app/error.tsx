@@ -1,16 +1,20 @@
 "use client";
 
+import { PageHeader } from "@/components/page-header";
+
 export default function ErrorPage() {
   return (
-    <div role="alert">
-      <h1 className="text-2xl font-semibold">The data could not be loaded</h1>
-      <p className="mt-2">The server did not respond. Try again in a minute.</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="mt-4 h-10 rounded bg-ink px-4 font-medium text-page"
-      >
-        Try again
-      </button>
-    </div>
+    <>
+      <PageHeader title="The data could not be loaded" />
+      <main className="container-page pt-6 pb-12 text-lg" role="alert">
+        <p>The server did not respond. Try again in a minute.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 h-11 rounded-lg bg-accent px-5 font-semibold text-on-accent hover:opacity-90"
+        >
+          Try again
+        </button>
+      </main>
+    </>
   );
 }

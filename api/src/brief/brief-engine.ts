@@ -38,7 +38,14 @@ export function buildCards(stocks: StockHistory[], date: string): BriefCard[] {
 export function buildCard(stock: StockHistory, date: string): BriefCard {
   const { symbol, name, sector } = stock;
   const bars = stock.bars.filter((bar) => bar.date <= date);
-  const emptyCard = { symbol, name, sector, facts: null, flags: [] };
+  const emptyCard = {
+    symbol,
+    name,
+    sector,
+    facts: null,
+    closes: [],
+    flags: [],
+  };
 
   if (bars.length < REQUIRED_DAYS) {
     return {
@@ -65,6 +72,10 @@ export function buildCard(stock: StockHistory, date: string): BriefCard {
     sector,
     status: 'ready',
     facts,
+    closes: [...window.previous, today].map(({ date, closePaise }) => ({
+      date,
+      close: closePaise / 100,
+    })),
     flags: findFlags(window),
     sentence: factsSentence(symbol, facts),
   };

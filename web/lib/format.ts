@@ -10,6 +10,12 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
 export function formatPrice(value: number): string {
   return rupees.format(value);
 }
@@ -17,6 +23,11 @@ export function formatPrice(value: number): string {
 /** "2026-12-17" becomes "17 Dec 2026". */
 export function formatDate(isoDate: string): string {
   return longDate.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "2026-12-17" becomes "17 Dec". */
+export function formatShortDate(isoDate: string): string {
+  return shortDate.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
 export function formatRatio(value: number): string {

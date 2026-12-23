@@ -28,12 +28,20 @@ export interface Facts {
   low20: number;
 }
 
+/** A price in rupees for the chart on a card. */
+export interface DailyClose {
+  date: string;
+  close: number;
+}
+
 export type CardStatus = 'ready' | 'not_enough_history' | 'no_trade';
 
 export interface BriefCard extends Instrument {
   status: CardStatus;
   /** Null unless the status is "ready". */
   facts: Facts | null;
+  /** The previous 20 days and the brief date, oldest first. */
+  closes: DailyClose[];
   flags: Flag[];
   sentence: string;
 }

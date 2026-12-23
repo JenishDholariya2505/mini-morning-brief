@@ -1,35 +1,306 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* light-dark(a, b) uses a in the light theme and b in the dark theme. */
 :root {
-  color-scheme: light dark;
-  --page: light-dark(#f3f5f7, #11161c);
-  --card: light-dark(#ffffff, #1a2129);
-  --ink: light-dark(#17212b, #e8edf2);
-  --muted: light-dark(#556270, #9eabb8);
-  --line: light-dark(#d9dfe5, #2d3742);
-  --critical: light-dark(#b3261e, #ff9a91);
-  --critical-soft: light-dark(#fce9e7, #47201e);
-  --caution: light-dark(#855000, #f5bf62);
-  --caution-soft: light-dark(#fdf0d5, #40300f);
-  --info: light-dark(#1558a8, #90c2fb);
-  --info-soft: light-dark(#e5effb, #1b3350);
+  color-scheme: light;
+  --page: light-dark(#f5f6f8, #11151a);
+  --card: light-dark(#ffffff, #191f26);
+  --ink: light-dark(#18212d, #e7ebf0);
+  --muted: light-dark(#586472, #9ca8b6);
+  --line: light-dark(#dce1e7, #2c353f);
+  --bone: light-dark(#e6eaee, #262e37);
+  --bone-light: light-dark(#f3f5f7, #333d48);
+  --shadow-near: light-dark(rgb(24 33 45 / 0.08), rgb(0 0 0 / 0.4));
+  --shadow-far: light-dark(rgb(24 33 45 / 0.12), rgb(0 0 0 / 0.5));
+  --header: light-dark(#14304f, #15202d);
+  --header-muted: #b9c8da;
+  --header-line: light-dark(#7fa6d3, #6f93bd);
+  --accent: light-dark(#1d4a7d, #8fb6e4);
+  --on-accent: light-dark(#ffffff, #101820);
+  --up: light-dark(#13734a, #4fbf8b);
+  --down: light-dark(#b42c25, #f0867e);
+  --critical: light-dark(#a8231c, #c53a32);
+  --on-critical: #ffffff;
+  --caution: light-dark(#7a4b00, #f0c06c);
+  --caution-soft: light-dark(#fbeecf, #3b2f14);
+  --info: light-dark(#1d4a7d, #9cc3f0);
+  --info-soft: light-dark(#e4edf7, #1d3048);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --color-page: var(--page);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-header: var(--header);
+  --color-header-muted: var(--header-muted);
+  --color-header-line: var(--header-line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-up: var(--up);
+  --color-down: var(--down);
   --color-critical: var(--critical);
-  --color-critical-soft: var(--critical-soft);
+  --color-on-critical: var(--on-critical);
   --color-caution: var(--caution);
   --color-caution-soft: var(--caution-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
 }
 
+/* A permanent scrollbar keeps short and long pages from shifting. */
+html {
+  overflow-y: scroll;
+}
+
 :focus-visible {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.on-header :focus-visible {
+  outline-color: #fff;
+}
+
+/* The mask keeps the lines away from the title. */
+.header-lines {
+  opacity: 0.4;
+  mask-image: linear-gradient(to right, transparent, black 60%);
+}
+
+.header-lines polyline {
+  animation: draw 1.8s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+/* The logo builds itself once: the bars grow, then the sun rises. */
+.logo g rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: rise 0.6s var(--ease-out) both;
+}
+
+.logo g rect:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.logo g rect:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.logo circle {
+  animation: sunrise 0.8s 0.4s var(--ease-out) both;
+}
+
+@keyframes sunrise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* Plays each time the theme button shows its other icon. */
+.theme-icon {
+  animation: turn 0.4s var(--ease-out);
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+
+/* Pulls the first box of a page up, over the lower edge of the header. */
+@utility over-header {
+  position: relative;
+  margin-top: -4.5rem;
+}
+
+@utility container-page {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Every box on the page. */
+@utility panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 1px 3px var(--shadow-near),
+    0 10px 28px -8px var(--shadow-far);
+}
+
+/* First view: cards fade in one after another. --i is the card's position. */
+.reveal {
+  animation: reveal 0.4s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+@keyframes reveal {
+  from {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+}
+
+/* The price line is drawn from left to right, then its last point appears. */
+.reveal .chart-line {
+  animation: draw 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms + 200ms);
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.reveal .chart-point {
+  animation: pop 0.25s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms + 850ms);
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+}
+
+/* Market map: dots and trails leave the normal day together. Both use the
+   same timing, so the end of a trail stays on its dot. */
+.map-zone {
+  animation: zone 0.6s var(--ease-out) both;
+}
+
+@keyframes zone {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+.map-dot,
+.map-trail {
+  animation: 1.3s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 120ms + 400ms);
+}
+
+.map-dot {
+  animation-name: travel;
+}
+
+@keyframes travel {
+  from {
+    left: var(--start-x);
+    top: var(--start-y);
+  }
+}
+
+.map-trail {
+  transform-box: view-box;
+  transform-origin: var(--start-x) var(--start-y);
+  animation-name: stretch;
+}
+
+@keyframes stretch {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Labels and rings wait until their dot has arrived. */
+.map-label {
+  animation: arrive 0.4s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 120ms + 1.4s);
+}
+
+@keyframes arrive {
+  from {
+    translate: 0 0.5rem;
+    opacity: 0;
+  }
+}
+
+.map-pulse {
+  opacity: 0;
+  animation: pulse 1.2s ease-out 3;
+  animation-delay: calc(var(--i) * 120ms + 1.4s);
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+
+/* "fixed" makes one band of light cross all skeleton blocks together. */
+.bone {
+  background: linear-gradient(
+      100deg,
+      var(--bone) 35%,
+      var(--bone-light) 50%,
+      var(--bone) 65%
+    )
+    fixed 0 0 / 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position-x: 150%;
+  }
+  to {
+    background-position-x: -50%;
+  }
+}
+
+/* React's <ViewTransition> moves cards and rows to their new place. */
+::view-transition-group(*) {
+  animation-duration: 0.3s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Everything else changes at once. A crossfade would show two titles. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
 }
