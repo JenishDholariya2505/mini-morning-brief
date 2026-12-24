@@ -104,4 +104,4 @@ To deploy a change, run `vercel deploy --prod` in `api/` or `web/`. When both ch
 
 ## Time spent
 
-_Add your hours here._
+About 4 to 6 hours.
